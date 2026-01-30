@@ -1,0 +1,137 @@
+{
+  "posts": {
+    "database": "quantum_aerospace",
+    "collection": "posts",
+    "roles": [
+      {
+        "name": "public",
+        "apply_when": {},
+        "read": {
+          "status": "published"
+        },
+        "write": false
+      },
+      {
+        "name": "crew",
+        "apply_when": {
+          "%%user.custom_data.role": "crew"
+        },
+        "read": {
+          "$or": [
+            { "author_id": "%%user.custom_data._id" },
+            { "status": "published" }
+          ]
+        },
+        "write": {
+          "author_id": "%%user.custom_data._id"
+        },
+        "insert": true,
+        "delete": {
+          "author_id": "%%user.custom_data._id",
+          "status": { "$in": ["draft", "rejected"] }
+        },
+        "fields": {
+          "status": {
+            "write": {
+              "%%this": { "$in": ["draft", "pending"] }
+            }
+          }
+        }
+      },
+      {
+        "name": "super_admin",
+        "apply_when": {
+          "%%user.custom_data.role": "super_admin"
+        },
+        "read": true,
+        "write": true,
+        "insert": true,
+        "delete": true
+      }
+    ]
+  },
+  "messages": {
+    "database": "quantum_aerospace",
+    "collection": "messages",
+    "roles": [
+      {
+        "name": "owner",
+        "apply_when": {},
+        "read": {
+          "$or": [
+            { "sender_id": "%%user.custom_data._id" },
+            { "receiver_id": "%%user.custom_data._id" }
+          ]
+        },
+        "write": {
+          "sender_id": "%%user.custom_data._id"
+        },
+        "insert": true,
+        "delete": {
+          "sender_id": "%%user.custom_data._id"
+        }
+      }
+    ]
+  },
+  "users": {
+    "database": "quantum_aerospace",
+    "collection": "users",
+    "roles": [
+      {
+        "name": "owner",
+        "apply_when": {},
+        "read": {
+          "_id": "%%user.custom_data._id"
+        },
+        "write": {
+          "_id": "%%user.custom_data._id"
+        },
+        "fields": {
+          "role": {
+            "write": false
+          },
+          "auth_id": {
+            "write": false
+          }
+        }
+      },
+      {
+        "name": "super_admin",
+        "apply_when": {
+          "%%user.custom_data.role": "super_admin"
+        },
+        "read": true,
+        "write": true
+      }
+    ]
+  },
+  "notifications": {
+    "database": "quantum_aerospace",
+    "collection": "notifications",
+    "roles": [
+      {
+        "name": "owner",
+        "apply_when": {},
+        "read": {
+          "user_id": "%%user.custom_data._id"
+        },
+        "write": {
+          "user_id": "%%user.custom_data._id"
+        },
+        "fields": {
+          "type": { "write": false },
+          "post_id": { "write": false },
+          "created_at": { "write": false }
+        }
+      },
+      {
+        "name": "super_admin",
+        "apply_when": {
+          "%%user.custom_data.role": "super_admin"
+        },
+        "read": true,
+        "write": true
+      }
+    ]
+  }
+}

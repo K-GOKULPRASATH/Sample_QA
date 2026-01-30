@@ -1,0 +1,201 @@
+{
+  "collections": {
+    "users": {
+      "schema": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["auth_id", "email", "role", "name"],
+          "properties": {
+            "_id": {
+              "bsonType": "objectId"
+            },
+            "auth_id": {
+              "bsonType": "string",
+              "description": "Linked to MongoDB Atlas App Services authentication user ID"
+            },
+            "email": {
+              "bsonType": "string",
+              "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+            },
+            "role": {
+              "bsonType": "string",
+              "enum": ["super_admin", "crew"]
+            },
+            "name": {
+              "bsonType": "string"
+            },
+            "department": {
+              "bsonType": "string"
+            },
+            "created_at": {
+              "bsonType": "date"
+            }
+          }
+        }
+      },
+      "indexes": [
+        {
+          "key": { "email": 1 },
+          "unique": true
+        },
+        {
+          "key": { "auth_id": 1 },
+          "unique": true
+        }
+      ]
+    },
+    "posts": {
+      "schema": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["title", "slug", "content", "category", "status", "author_id", "created_at"],
+          "properties": {
+            "_id": {
+              "bsonType": "objectId"
+            },
+            "title": {
+              "bsonType": "string"
+            },
+            "slug": {
+              "bsonType": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "content": {
+              "bsonType": "string",
+              "description": "Rich text content"
+            },
+            "media_url": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "string"
+              }
+            },
+            "category": {
+              "bsonType": "string",
+              "enum": ["Journal", "Event", "News"]
+            },
+            "status": {
+              "bsonType": "string",
+              "enum": ["draft", "pending", "published", "rejected"]
+            },
+            "author_id": {
+              "bsonType": "objectId",
+              "description": "Reference to users collection"
+            },
+            "approved_by": {
+              "bsonType": "objectId",
+              "description": "Reference to users collection (super_admin)"
+            },
+            "created_at": {
+              "bsonType": "date"
+            },
+            "published_at": {
+              "bsonType": "date"
+            },
+            "rejection_reason": {
+              "bsonType": "string"
+            }
+          }
+        }
+      },
+      "indexes": [
+        {
+          "key": { "slug": 1 },
+          "unique": true
+        },
+        {
+          "key": { "author_id": 1 }
+        },
+        {
+          "key": { "status": 1 }
+        },
+        {
+          "key": { "category": 1 }
+        },
+        {
+          "key": { "published_at": -1 }
+        }
+      ]
+    },
+    "messages": {
+      "schema": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["sender_id", "receiver_id", "message_body", "is_read", "timestamp"],
+          "properties": {
+            "_id": {
+              "bsonType": "objectId"
+            },
+            "sender_id": {
+              "bsonType": "objectId",
+              "description": "Reference to users collection"
+            },
+            "receiver_id": {
+              "bsonType": "objectId",
+              "description": "Reference to users collection"
+            },
+            "message_body": {
+              "bsonType": "string"
+            },
+            "is_read": {
+              "bsonType": "bool"
+            },
+            "timestamp": {
+              "bsonType": "date"
+            }
+          }
+        }
+      },
+      "indexes": [
+        {
+          "key": { "sender_id": 1, "receiver_id": 1, "timestamp": -1 }
+        },
+        {
+          "key": { "is_read": 1 }
+        }
+      ]
+    },
+    "notifications": {
+      "schema": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["type", "post_id", "created_at", "is_read"],
+          "properties": {
+            "_id": {
+              "bsonType": "objectId"
+            },
+            "type": {
+              "bsonType": "string",
+              "enum": ["post_submitted", "post_approved", "post_rejected"]
+            },
+            "post_id": {
+              "bsonType": "objectId",
+              "description": "Reference to posts collection"
+            },
+            "user_id": {
+              "bsonType": "objectId",
+              "description": "Target user for notification"
+            },
+            "message": {
+              "bsonType": "string"
+            },
+            "created_at": {
+              "bsonType": "date"
+            },
+            "is_read": {
+              "bsonType": "bool"
+            }
+          }
+        }
+      },
+      "indexes": [
+        {
+          "key": { "user_id": 1, "is_read": 1 }
+        },
+        {
+          "key": { "created_at": -1 }
+        }
+      ]
+    }
+  }
+}
